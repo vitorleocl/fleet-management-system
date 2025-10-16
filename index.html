@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistema de Gestão de Frota - Dashboard Integrado">
+    <title>Sistema de Gestão de Frota</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚛 Sistema de Gestão de Frota</h1>
+            <p>Dashboard Integrado - Ativos, Telemetria e Abastecimento</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('overview')">📊 Visão Geral</button>
+            <button class="tab" onclick="switchTab('telemetry')">📡 Telemetria</button>
+            <button class="tab" onclick="switchTab('fuel')">⛽ Abastecimento</button>
+            <button class="tab" onclick="switchTab('comparison')">🔄 Comparativo KM</button>
+            <button class="tab" onclick="switchTab('efficiency')">⚡ Eficiência</button>
+            <button class="tab" onclick="switchTab('maintenance')">🔧 Manutenção</button>
+        </div>
+
+        <div class="content">
+            <div class="update-info">
+                Última atualização: <span id="lastUpdate">Carregando...</span>
+                <button class="btn-refresh" onclick="loadAllData()">🔄 Atualizar Dados</button>
+            </div>
+
+            <!-- TAB: Visão Geral -->
+            <div id="overview" class="tab-content active">
+                <div class="filters">
+                    <div class="filter-group">
+                        <label>Tipo de Ativo</label>
+                        <select id="filterTipo" onchange="applyFilters()">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Unidade</label>
+                        <select id="filterUnidade" onchange="applyFilters()">
+                            <option value="">Todas</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Status</label>
+                        <select id="filterStatus" onchange="applyFilters()">
+                            <option value="">Todos</option>
+                            <option value="Ativo">Ativo</option>
+                            <option value="Inativo">Inativo</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total de Ativos</h3>
+                        <div class="value" id="totalAtivos">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>KM Total Rodados</h3>
+                        <div class="value" id="totalKm">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Litros Consumidos</h3>
+                        <div class="value" id="totalLitros">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Média KM/L</h3>
+                        <div class="value" id="mediaKmL">0</div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h2>Distribuição de Ativos por Tipo</h2>
+                    <canvas id="chartTipos"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <h2>Top 10 Ativos por KM Rodados</h2>
+                    <canvas id="chartTopKm"></canvas>
+                </div>
+            </div>
+
+            <!-- TAB: Telemetria -->
+            <div id="telemetry" class="tab-content">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Ociosidade Média</h3>
+                        <div class="value" id="ociosidadeMedia">0%</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Deslocamento Total</h3>
+                        <div class="value" id="deslocamentoTotal">0 km</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Horas Trabalhadas</h3>
+                        <div class="value" id="horasTrabalhadas">0h</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Veículos Ativos</h3>
+                        <div class="value" id="veiculosAtivos">0</div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h2>Ociosidade por Veículo</h2>
+                    <canvas id="chartOciosidade"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <h2>Deslocamento Diário</h2>
+                    <canvas id="chartDeslocamento"></canvas>
+                </div>
+            </div>
+
+            <!-- TAB: Abastecimento -->
+            <div id="fuel" class="tab-content">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Custo Total</h3>
+                        <div class="value" id="custoTotal">R$ 0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Volume Total</h3>
+                        <div class="value" id="volumeTotal">0 L</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Preço Médio/L</h3>
+                        <div class="value" id="precoMedio">R$ 0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Abastecimentos</h3>
+                        <div class="value" id="totalAbast">0</div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h2>Evolução de Abastecimento</h2>
+                    <canvas id="chartAbastecimento"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <h2>Consumo por Veículo</h2>
+                    <canvas id="chartConsumoPorVeiculo"></canvas>
+                </div>
+            </div>
+
+            <!-- TAB: Comparativo KM -->
+            <div id="comparison" class="tab-content">
+                <h2>🔍 Análise Comparativa: Telemetria vs Abastecimento</h2>
+                <p style="margin-bottom: 20px; color: #6c757d;">Comparação entre KM registrados na telemetria e KM informados nos abastecimentos</p>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Divergência Média</h3>
+                        <div class="value" id="divergenciaMedia">0%</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Veículos com Alerta</h3>
+                        <div class="value" id="veiculosAlerta">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>KM Telemetria</h3>
+                        <div class="value" id="kmTelemetria">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>KM Abastecimento</h3>
+                        <div class="value" id="kmAbastecimento">0</div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h2>Comparativo KM: Telemetria vs Abastecimento</h2>
+                    <canvas id="chartComparativo"></canvas>
+                </div>
+
+                <div class="table-container">
+                    <h3>Detalhamento de Divergências</h3>
+                    <table id="tableDivergencias">
+                        <thead>
+                            <tr>
+                                <th>Veículo</th>
+                                <th>KM Telemetria</th>
+                                <th>KM Abastecimento</th>
+                                <th>Diferença</th>
+                                <th>Divergência %</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB: Eficiência -->
+            <div id="efficiency" class="tab-content">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Melhor Eficiência</h3>
+                        <div class="value" id="melhorEficiencia">0 km/L</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Pior Eficiência</h3>
+                        <div class="value" id="piorEficiencia">0 km/L</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Economia Potencial</h3>
+                        <div class="value" id="economiaPotencial">R$ 0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Eficiência Geral</h3>
+                        <div class="value" id="eficienciaGeral">0 km/L</div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h2>Ranking de Eficiência (KM/L)</h2>
+                    <canvas id="chartEficiencia"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <h2>Análise de Consumo vs Deslocamento</h2>
+                    <canvas id="chartConsumoDeslocamento"></canvas>
+                </div>
+            </div>
+
+            <!-- TAB: Manutenção -->
+            <div id="maintenance" class="tab-content">
+                <div style="text-align: center; padding: 50px; color: #6c757d;">
+                    <h2>🔧 Módulo de Manutenção</h2>
+                    <p style="margin-top: 20px;">Este módulo está preparado para integração futura.</p>
+                    <ul style="list-style: none; margin-top: 20px; line-height: 2;">
+                        <li>📅 Histórico de manutenções</li>
+                        <li>🔔 Alertas de manutenção preventiva</li>
+                        <li>💰 Custos de manutenção</li>
+                        <li>📊 Indicadores de disponibilidade</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/main.js"></script>
+</body>
+
+</html>
